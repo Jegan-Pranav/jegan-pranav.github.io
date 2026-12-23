@@ -1,34 +1,80 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0c0908">
-<title>Jegan Pranav P — Software Engineer</title>
-<meta name="description" content="Explore Jegan Pranav’s software engineering portfolio. Database reliability at JusDB, video search, computer vision and robotics.">
-<link rel="preload" as="image" href="seated.webp">
-<link rel="stylesheet" href="pass.css"><script defer src="horse.js"></script><script defer src="world.js"></script><script defer src="route.js"></script><script defer src="pass.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100f0e">
+<title>Jegan Pranav — Software Engineer</title>
+<meta name="description" content="Jegan Pranav builds database tools at JusDB and works on video search, computer vision and robotics. Selected work, experience and research.">
+<link rel="preload" as="image" href="portrait.webp">
+<link rel="stylesheet" href="pass.css">
+<script defer src="pass.js"></script>
 </head>
 <body>
-<div class="back"></div><canvas aria-hidden="true"></canvas>
+<a class="skip" href="#work">Skip to work</a>
 <header>
-<button class="logo" aria-label="Home" data-go="home">J<span>P</span><i></i></button>
-<nav><button data-go="work">Work</button><button data-go="experience">Experience</button><button data-go="about">About</button><button data-go="contact">Contact ↗</button></nav>
-<button class="term" data-go="terminal" title="Open terminal (/)"><span>›_</span> Terminal</button><button aria-label="Menu" id="menu">☰</button>
+<a href="#home" aria-label="Jegan Pranav home" class="mark">J<span>P</span><i></i></a>
+<nav id="menu"><a href="#work">Work</a><a href="#kit">Field kit</a><a href="#experience">Experience</a><a href="#about">About</a><button data-go="terminal">Terminal <kbd>/</kbd></button></nav>
+<button id="theme" role="switch" aria-label="Daylight" aria-checked="false" title="Switch to daylight">
+<svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>
+<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+</button>
+<a href="#contact" class="talk">Get in touch <b>↗</b></a>
+<button class="toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
 </header>
 <main>
-<section id="home">
-<div class="tag">Software engineer</div>
-<h1>Jegan<br>Pranav</h1>
-<div class="actions"><button data-go="world">Begin journey <span>↗</span></button><button data-go="quick">Quick access</button></div>
+<div class="runway">
+<section id="home" aria-labelledby="name">
+<div class="stage" aria-hidden="true">
+<div class="sky"></div>
+<div class="moon"><div></div></div>
+<div class="haze"></div>
+<div class="figure"><img class="portrait" alt="" src="portrait.webp" fetchpriority="high"><canvas id="strands"></canvas></div>
+<div class="vignette"></div>
+<canvas id="wind"></canvas>
+</div>
+<div class="intro">
+<div class="label"><i></i>Software engineer</div>
+<h1 id="name"><span><em>Jegan</em></span><span><em>Pranav<span>.</span></em></span></h1>
+<p>Building database tools at <strong>JusDB</strong>.<br>Exploring computer vision and robotics.</p>
+<div class="actions"><a class="primary" href="#work">Explore work <b>↓</b></a><a class="resume" href="assets/resume.pdf" target="_blank" rel="noopener">Résumé <b>↗</b></a></div>
+</div>
+<div class="foot"><span class="location">Coimbatore, IN &nbsp; <time></time></span><a href="#work" aria-label="Scroll to work" class="scroll">Scroll <i></i></a>
+<div class="options"><button id="sound"><i></i><i></i><i></i><i></i><i></i><span>Sound off</span></button><button id="motion" aria-label="Pause motion">Ⅱ</button></div></div>
+<div id="day" aria-hidden="true">
+<img src="draw.webp" alt="">
+<canvas id="silver"></canvas>
+<div class="chapter"><span>01 — 06</span>Selected<br>work<i>.</i></div>
+</div>
 </section>
-<section id="world" hidden>
-<div class="stop" aria-live="polite"></div>
-<button id="pace">Ⅱ &nbsp; Hold chapter</button><div id="arms"><button data-weapon="0" aria-pressed="true">Katana</button><button data-weapon="1">Yari</button><button data-weapon="2">Twin blades</button><button id="strike">Strike ✧</button></div><div class="rail"><button id="prev" aria-label="Previous destination">←</button><div id="markers"></div><button id="next" aria-label="Next destination">→</button></div>
-<div class="how">A / D steer &nbsp; · &nbsp; ← → travel &nbsp; · &nbsp; F strike</div>
+</div>
+<section id="work">
+<div class="scenes" aria-hidden="true"></div>
+<div class="inner"><div class="label"><i></i>Selected work &nbsp; / &nbsp; 01 — 06</div>
+<div id="list"></div>
+<div class="preview"><p></p><small></small></div>
+</div>
 </section>
+<section id="kit" class="inner"><canvas id="terrain" aria-hidden="true"></canvas><div class="label"><i></i>Skills</div><h2>Field kit<span>.</span></h2><div class="gear"></div><div id="loadout" aria-live="polite"></div></section>
+<section id="experience" class="inner">
+<div class="label"><i></i>Experience</div><h2>Where I’ve worked<span>.</span></h2>
+<div id="jobs"></div>
+</section>
+<section id="about"><div class="inner">
+<div class="label"><i></i>About</div>
+<h2>Jegan Pranav<span>.</span></h2>
+<p>I started with cameras and robots. Today I build tools that help engineers spot database problems and decide when a schema change can proceed safely.</p>
+<p>I studied computer science and engineering at Karunya, specialising in AI and machine learning. My first paper, <i>Smart Fleet</i>, explored fleet management and security.</p>
+<div class="links"><a href="https://ieeexplore.ieee.org/document/10245993">Read paper ↗</a><a href="assets/resume.pdf">Résumé ↗</a></div>
+</div></section>
+<footer id="contact" class="inner">
+<div class="label"><i></i>Contact</div>
+<h2><a href="mailto:pjegan@karunya.edu.in">Get in touch <b>↗</b></a></h2>
+<a href="mailto:pjegan@karunya.edu.in">pjegan@karunya.edu.in</a>
+<div class="links"><a href="https://github.com/Jegan-Pranav">GitHub ↗</a><a href="https://www.linkedin.com/in/jegan-pranav-p/">LinkedIn ↗</a><button data-go="terminal">Terminal</button><a href="#home">Back to top ↑</a></div>
+</footer>
 </main>
-<footer><div class="location"><i></i>Coimbatore, IN <time></time></div>
-<div class="controls"><button id="sound"><svg width="25" height="20" viewBox="0 0 25 20" stroke="currentColor"><path d="M1 7v6M5 4v12M9 1v18M13 6v8M17 3v14M21 7v6M25 9v2"/></svg><span>Sound off</span></button><button id="motion" aria-label="Pause motion">Ⅱ</button></div></footer>
-<div id="slash" popover="manual" aria-hidden="true"><i></i></div><dialog aria-labelledby="title"><div class="bar"><button id="back">← Back</button><button id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
-<noscript>JavaScript enables the interactive tour. <a href="assets/resume.pdf">View résumé</a></noscript>
+<div class="pointer" aria-hidden="true"></div>
+<dialog aria-labelledby="title"><div class="bar"><button id="back">← Back</button><button id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
+<noscript><a href="assets/resume.pdf">View résumé</a></noscript>
 </body></html>
