@@ -12,31 +12,169 @@ let index=0,page='',historyStack=[],timer,step=0,previous=0,swipe=null;
 const num=i=>('0'+(i+1)).slice(-2);
 const link=(go,name)=>'<button data-go="'+go+'">'+name+'</button>';
 const resume='<a href="assets/resume.pdf" target="_blank" rel="noopener">Résumé ↗</a>';
-function stopAt(n){
- index=(n+work.length)%work.length;
- const m=work[index];stopBox.innerHTML='<div class="entry" style="border:0"><div class="type">'+num(index)+' / 06 &nbsp; · &nbsp; '+m[1]+'</div><h2>'+m[0]+'</h2>'+link(index,'Open project ↗')+'</div>';
- [...$('#markers').children].forEach((b,i)=>b.setAttribute('aria-current',index===i));
- moveToStop(index);chime(196+index*32)
+function stamp(){entered=clock}
+function showPanel(html){
+ stopBox.style.cssText='';
+ stopBox.innerHTML='<div class="copy">'+html+'</div>';reveal(stopBox)
 }
-work.forEach((m,i)=>{let b=document.createElement('button');b.setAttribute('aria-label',m[0]);b.onclick=()=>stopAt(i);$('#markers').append(b)});
-$('#next').onclick=()=>stopAt(index+1);$('#prev').onclick=()=>stopAt(index-1);
+// Keep the previous frame behind a narrow reflection, then open the cut.
+let wipe;
+function bladeReveal(){
+ if(wipe)wipe.cancel();
+ if(still||!travel||clock-entered<.02&&phase!=='choose')return;
+ const lastView=canvas.cloneNode(false);
+ lastView.getContext('2d').drawImage(canvas,0,0);
+ canvas.before(lastView);
+ const slit=(d)=>'polygon(0 '+(81-d)+'%,100% '+(18-d)+'%,100% '+(18+d)+'%,0 '+(81+d)+'%)';
+ wipe=canvas.animate([
+ {clipPath:slit(0),transform:'scale(1.35)',filter:'brightness(2.5)'},
+ {clipPath:slit(4),transform:'scale(1.17)',filter:'brightness(1.25)',offset:.27},
+ {clipPath:slit(86),transform:'scale(1)',filter:'brightness(1)'}
+ ],{duration:790,easing:'cubic-bezier(.34,0,.18,1)'});
+ wipe.oncancel=wipe.onfinish=()=>lastView.remove()
+}
+function selectHorse(){
+ phase='choose';changeZone(0);stamp();document.body.dataset.mode=phase;
+ showPanel('<div class="type">Daybreak · The stables</div><h2>'+coats[coat]+'</h2><div class="picks">'+coats.map((name,i)=>'<button aria-pressed="'+(coat===i)+'" data-horse="'+i+'">'+name+'</button>').join('')+'</div><button class="ride" id="mount">Ride out →</button>');
+ $('#mount').onclick=()=>{cut();phase='ride';stopAt(0)};if(still)requestAnimationFrame(()=>paint())
+}
+function stopAt(n,fromFrame=false){
+ if(phase==='choose'){coat=(n+3)%3;selectHorse();paint();return}
+ bladeReveal();
+ index=(n+work.length)%work.length;
+ phase='ride';stamp();document.body.dataset.mode=phase;
+ changeZone(route[index]);step=-1;waypointTime=clock;placeWords();
+ [...$('#markers').children].forEach((b,i)=>b.setAttribute('aria-current',index===i));
+ chime(196+index*32);if(!fromFrame)paint()
+}
+function advance(d){
+ if(phase==='choose'){stopAt(coat+d);paint();return}
+ if(phase!=='ride')return;
+ cut();stopAt(index+d)
+}
+work.forEach((m,i)=>{let b=document.createElement('button');b.setAttribute('aria-label',m[0]);b.onclick=()=>{cut();stopAt(i)};$('#markers').append(b)});
+$('#next').onclick=()=>advance(1);$('#prev').onclick=()=>advance(-1);
 function menuOpen(yes){nav.classList.toggle('open',yes);menu.setAttribute('aria-expanded',yes);menu.textContent=yes?'×':'☰'}
 menu.onclick=()=>menuOpen(!nav.classList.contains('open'));
-function scene(yes,n=index){
- travel=yes;document.body.classList.toggle('travel',yes);$('#home').hidden=yes;$('#world').hidden=!yes;
- if(yes)stopAt(n);else paint()
+function scene(yes,n){
+ wipe?.cancel();travel=yes;document.body.classList.toggle('travel',yes);$('#home').hidden=yes;$('#world').hidden=!yes;
+ phase=yes?'rise':'home';stamp();autoReset();zone=prior=0;shiftAt=clock-2;heading=drift=0;document.body.dataset.mode=phase;
+ if(yes&&Number.isInteger(n)){phase='ride';stopAt(n);return}
+ if(yes){stopBox.replaceChildren();cut()}else reveal($('#home'));paint()
 }
+function strike(){
+ if(phase!=='ride')return;
+ attack=clock;cut(weapon);paint()
+}
+function equip(i){
+ weapon=i;[...$('#arms').children].slice(0,3).forEach((b,j)=>b.setAttribute('aria-pressed',j===weapon));strike()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-horse],[data-weapon]');
+ if(!b)return;
+ if(b.hasAttribute('data-horse')){coat=Number(b.dataset.horse);selectHorse();paint();$('[data-horse="'+coat+'"]').focus()}
+ else equip(Number(b.dataset.weapon))
+});
+$('#strike').onclick=strike;
+function cut(style=0){
+ if(still)return;
+ let fx=$('#slash');
+ if(fx.showPopover){if(fx.matches(':popover-open'))fx.hidePopover();fx.showPopover()}
+ else (dlg.open?dlg:document.body).append(fx);
+ fx.onanimationend=e=>{if(e.animationName==='fadeCut'&&fx.matches(':popover-open'))fx.hidePopover()};
+ fx.className='';void fx.offsetWidth;fx.className='slice w'+style;
+ const target=dlg.open?body:$('main');
+ target.animate([{transform:'translate(0)'},{transform:'translate(-5px,2px)'},{transform:'translate(4px,-2px)'},{transform:'translate(0)'}],{duration:185,delay:95});
+ if(audio?.state==='running'){
+ const length=Math.round(.27*audio.sampleRate),s=audio.createBuffer(1,length,audio.sampleRate),a=s.getChannelData(0);
+ for(let i=0;i<length;i++)a[i]=(Math.random()-.5)*.23*Math.sin(Math.PI*i/length);
+ const src=audio.createBufferSource(),filter=audio.createBiquadFilter();filter.type='bandpass';filter.frequency.value=4100;filter.frequency.exponentialRampToValueAtTime(300,audio.currentTime+.26);src.buffer=s;src.connect(filter);filter.connect(audio.destination);src.start()
+ }
+}
+function reveal(el){
+ if(still)return;
+ el.querySelectorAll('h1,h2,h3,p,.type,.tag,button,a,.tools,#log,time,.location').forEach((node,i)=>{
+ node.animate([{opacity:0,clipPath:'inset(0 100% 0 0)',translate:'0 7px'},{opacity:1,clipPath:'inset(0 0 0 0)',translate:'0 0'}],{duration:310,delay:Math.min(265,i*32),easing:'ease-out',fill:'backwards'})
+ })
+}
+reveal(document.body)
+function autoReset(){automatic=!still;updatePace()}
+function updatePace(){$('#pace').textContent=automatic&&!still?'Ⅱ   Hold chapter':'▷   Auto ride';$('#pace').setAttribute('aria-pressed',automatic&&!still)}
+function toggleAuto(){
+ if(still){still=false;setMotion();automatic=true}else automatic=!automatic;
+ if(step===-2&&automatic){stopAt(0);return}
+ waypointTime=clock;updatePace()
+}
+$('#pace').onclick=toggleAuto;
+$('#motion').addEventListener('click',updatePace);
+const outcomes=[
+ 'I built scheduled PDF delivery by email, Slack bot and Slack or Teams webhooks.',
+ 'On an RTX 5090, indexing ten seconds of footage took about three seconds.',
+ 'Two live 4 MP feeds ran at 25–30 FPS each on an RTX 5090.',
+ 'I moved alerts to a queue. The tracker ran at 16–24 FPS on 640 × 640 frames.',
+ 'I checked locks, old transactions and replica lag before allowing a change.',
+ 'LiDAR maps the space. Nav2 plans a path and the robot steers around obstacles.'
+];
+function placeWords(){
+ const m=work[index],parts=m[6].split(' → '),detail=step>=0;
+ const tag=num(index)+' / 06 &nbsp; · &nbsp; '+places[index];
+ const words=detail?parts[step]:m[0];
+ const sub=detail?notes[index][step]:m[3];
+ const action=detail?(step===3?'Overview':'Next step →'):'Trace system ↗';
+ showPanel('<div class="type">'+tag+'</div><h2>'+words+'</h2><p class="line">'+sub+'</p>'+
+ (detail?'<div class="constellation">'+parts.map((v,i)=>'<button class="'+(i===step?'current':'')+'" data-node="'+i+'" aria-label="'+v+'">'+num(i)+'</button>').join('')+'</div>':'')+
+ '<div class="picks"><button id="trace">'+action+'</button><button id="nextPoint">'+(index===5?'Finish journey':'Ride on →')+'</button></div>');
+ $('#trace').onclick=()=>{step=step===3?-1:step+1;waypointTime=clock;placeWords()};
+ [...document.querySelectorAll('[data-node]')].forEach(b=>b.onclick=()=>{step=Number(b.dataset.node);waypointTime=clock;placeWords()});
+ $('#nextPoint').onclick=()=>index===5?finishRide():advance(1);
+ const p=$('.line');if(!still){
+ const chunks=p.textContent.split(' ');p.replaceChildren();
+ chunks.forEach((v,i)=>{const el=document.createElement('span');el.textContent=v+' ';el.style.animationDelay=(180+i*27)+'ms';p.append(el)})
+ }
+ updatePace()
+}
+function finishRide(){
+ automatic=false;updatePace();step=-2;waypointTime=clock;
+ showPanel('<div class="type">The keep · End of the trail</div><h2>Jegan Pranav</h2><p class="line">Software engineer at JusDB. Based in Coimbatore, India.</p><div class="picks">'+link('experience','Experience ↗')+link('contact','Contact ↗')+link('home','Return home')+'</div>')
+}
+function trailText(t){
+ const age=t-waypointTime;
+ if(!still){
+ const k=ease(age/.78),wide=w>h;
+ if(k<1||Number(stopBox.style.opacity)<1||!stopBox.matches(':has(button:hover),:has(button:focus-visible)')){
+ const dx=(1-k)*(wide?innerWidth*.29:0)+sin(t*.92)*5+look*16;
+ stopBox.style.translate=dx+'px '+((1-k)*innerHeight*.17+sin(t*1.26)*5)+'px';
+ stopBox.style.scale=String(.54+k*.46);
+ stopBox.style.opacity=String(.15+k*.85);
+ }
+ if(automatic&&step===-1&&age>4.1){
+ const line=stopBox.matches(':has(button:hover),:has(button:focus-visible)')?null:stopBox.querySelector('.line');
+ if(line&&!line.dataset.second){
+ line.dataset.second='yes';line.textContent=outcomes[index];
+ line.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:330,easing:'ease-out'})
+ }
+ }
+ if(automatic&&!stopBox.matches(':has(button:hover),:has(button:focus-visible)')&&age>(step<0?9:7.5)&&!nav.classList.contains('open')&&!dlg.open){
+ if(step>=0&&step<3){step++;waypointTime=t;placeWords()}
+ else if(index===5)finishRide();
+ else{step=-1;stopAt(index+1,true)}
+ }
+ }else{stopBox.style.translate='';stopBox.style.scale='';stopBox.style.opacity='1'}
+}
+
 function title(a,b){return '<div class="type">'+a+'</div><h2 id="title">'+b+'</h2>'}
 function entry(a,b,c){return '<div class="entry"><div class="type">'+a+'</div><h3>'+b+'</h3><p>'+c+'</p></div>'}
 function go(id,remember=true){
  menuOpen(false);clearInterval(timer);
  if(id==='home'||id==='world'||id.startsWith('jump')){
-  if(dlg.open)dlg.close();scene(id!=='home',id.startsWith('jump')?Number(id.slice(4)):index);return
+  if(dlg.open)dlg.close();scene(id!=='home',id.startsWith('jump')?Number(id.slice(4)):undefined);return
  }
  if(remember&&dlg.open&&id!==page)historyStack.push(page);
  page=id;$('#back').textContent=historyStack.length?'← Back':travel?'← World':'← Home';
  let html='';
- if(id==='work'){
+ if(id==='quick'){
+ html=title('Direct route','Quick access')+[['work','Projects'],['experience','Experience'],['about','About & research'],['terminal','Terminal'],['contact','Contact & résumé']].map(([id,name])=>'<button class="row" data-go="'+id+'"><span>↗</span>'+name+'</button>').join('')
+ }else if(id==='work'){
  html=title('Project index','Selected work')+work.map((m,i)=>'<button class="row" data-go="'+i+'"><span>↗</span>'+num(i)+' &nbsp; '+m[0]+'<small>'+m[2]+'</small></button>').join('')
  }else if(id==='experience'){
  html=title('Timeline','Experience')+entry('Oct 2026 — Present','Software Engineer · JusDB Technologies','I own AutoPilot Reports and build MySQL schema checks, workflow tracking and read-only database diagnostics.')+entry('Apr — Sep 2026','Backend Engineering Intern · JusDB Technologies','I connected Flask APIs to Temporal for database provisioning and built PostgreSQL views to investigate slow queries, blocking and idle transactions.')+entry('May — Jun 2024','Computer Vision Intern · Nextbrain Technologies','I built an OpenCV motion detector for retail footage and tuned filters to distinguish movement from changes in lighting.')+'<div class="links">'+resume+link('work','Projects')+'</div>'
@@ -51,10 +189,9 @@ function go(id,remember=true){
  html=title(num(i)+' / '+m[2],m[0])+'<h3>'+m[3]+'</h3><p>'+m[4]+'</p><div class="tools">'+m[6]+'</div><p>'+m[5]+'</p>'+(m[7]?'<video controls preload="none" playsinline aria-label="'+m[0]+' demo" src="assets/'+m[7]+'"></video>':'')+'<div id="guide"></div><div class="links"><button id="tour">▷ Guided walkthrough</button>'+link('jump'+i,'Locate in world')+(i===3?'<a href="https://github.com/Jegan-Pranav/DroneX-Surveillance-System">GitHub ↗</a>':'')+link('work','All work')+'</div>'
  }
  body.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;$('#close').focus({preventScroll:true});
- if(id==='terminal')initTerminal();
+ cut();reveal(body);if(id==='terminal')initTerminal();
  if($('#tour'))$('#tour').onclick=()=>guide(work[+id]);
 }
-function guide(m){
 const notes=[
  ['Choose a report, the recipients and a daily or weekly cadence.','A scheduled run starts without someone opening the dashboard.','The backend generates a PDF for that run.','Slack bots, webhooks and email handle delivery. A failed send can be retried.'],
  ['Divide incoming video into ten-second clips and keep each start time.','Qwen3-VL describes the visual events in each clip.','Sentence Transformers encodes text so Qdrant can retrieve related clips, narrowed by camera and time.','The model examines frames from the retrieved clips to answer follow-up questions.'],
@@ -63,12 +200,13 @@ const notes=[
  ['Start with the proposed MySQL schema change.','Inspect transaction age, metadata locks and replica lag.','Choose a warning, approval or block based on the findings.','Link workflow state and audit records to make the request traceable.'],
  ['Collect LiDAR distances from the robot.','SLAM Toolbox turns sensor observations into an occupancy grid.','Nav2 finds a route to the destination.','DWB selects local motion to steer around obstacles.']
 ];
- clearInterval(timer);const list=m[6].split(' → ');step=0;
+function guide(m){
+ clearInterval(timer);const list=m[6].split(' → ');let step=0;
  const draw=()=>{
  const final=step===list.length-1;
- $('#guide').innerHTML='<div class="guide"><div class="type">Walkthrough · '+num(step)+'</div><h3>'+list[step]+'</h3><p>'+notes[work.indexOf(m)][step]+'</p><button id="advance">'+(final?'Finish':'Next step →')+'</button></div>';
+ $('.tools').innerHTML=list.map((label,i)=>'<span class="node '+(i===step?'lit':'')+'">'+label+'</span>').join(' → ');$('#guide').innerHTML='<div class="guide"><div class="type">Walkthrough · '+num(step)+'</div><h3>'+list[step]+'</h3><p>'+notes[work.indexOf(m)][step]+'</p><button id="advance">'+(final?'Finish':'Next step →')+'</button></div>';
  $('#advance').onclick=()=>{if(final){$('#guide').replaceChildren();$('#tour').focus()}else{step++;draw()}};
- $('#guide').scrollIntoView({block:'nearest'});$('#advance').focus({preventScroll:true})
+ reveal($('#guide'));$('#guide').scrollIntoView({block:'nearest'});$('#advance').focus({preventScroll:true})
  };draw()
 }
 const commands=[];
@@ -101,13 +239,16 @@ dlg.onclick=e=>{const r=dlg.getBoundingClientRect();if(e.target===dlg&&(e.client
 addEventListener('keydown',e=>{
  if(dlg.open)return;
  if(e.key==='/'){e.preventDefault();go('terminal')}
+ if(phase==='ride'&&e.key.toLowerCase()==='a')changeLane(-1);
+ if(phase==='ride'&&e.key.toLowerCase()==='d')changeLane(1);
+ if(phase==='ride'&&e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggleAuto()}
  if(e.key==='Escape'){if(nav.classList.contains('open'))menuOpen(false);else scene(false)}
- if(e.key.startsWith('Arrow')){e.preventDefault();if(!travel)scene(true);else stopAt(index+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1))}
+ if(phase==='ride'&&['1','2','3'].includes(e.key))equip(Number(e.key)-1);if(phase==='ride'&&e.key.toLowerCase()==='f')strike();if(e.key.startsWith('Arrow')){e.preventDefault();if(!travel)scene(true);else advance(['ArrowRight','ArrowDown'].includes(e.key)?1:-1)}
 });
 function scrollByStop(d){
  if(dlg.open||nav.classList.contains('open')||performance.now()-previous<650)return;
  previous=performance.now();
- if(!travel){if(d>0)scene(true,0)}else if(index===0&&d<0)scene(false);else stopAt(index+Math.sign(d))
+ if(!travel){if(d>0)scene(true)}else if(phase==="ride"&&index===0&&d<0)selectHorse();else advance(Math.sign(d))
 }
 addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>18&&!e.ctrlKey)scrollByStop(e.deltaY)},{passive:true});
 $('main').onpointerdown=e=>{swipe=[e.clientX,e.clientY]};
