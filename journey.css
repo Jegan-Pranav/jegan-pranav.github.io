@@ -1,0 +1,64 @@
+body.travelling{overflow:hidden}
+.travelling header{background:linear-gradient(#090605cd,transparent);padding-block:20px;backdrop-filter:none}
+.travelling #theme{display:none}
+.travelling .talk{margin-left:auto}
+#journey{position:fixed;inset:0;z-index:8;isolation:isolate;overflow:hidden;touch-action:pan-x;background:#180f0d;outline:none}
+#journey>[aria-hidden],#landscape img,#journey .shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#landscape img{object-fit:cover;object-position:center;transition:opacity .65s;opacity:0}
+#landscape img.on{opacity:1}
+#journey[data-place="-2"] #landscape img{object-position:69% center}
+#journey .shade{background:linear-gradient(90deg,#080707df,#0807079c 30%,transparent 63%),linear-gradient(0deg,#100b08ed,transparent 24%,transparent 78%,#130e0940)}
+#story{position:absolute;top:49%;left:8%;width:38%;transform:translateY(-50%);text-shadow:0 3px 16px #11090573}
+#story h2{font-size:clamp(53px,6.7vw,132px);margin:.33em 0;line-height:.96;text-wrap:balance}
+#story h2.long{font-size:clamp(42px,5.5vw,115px)}
+#story p{max-width:36ch;font-size:clamp(16px,1.33vw,24px);color:#fff8ee;text-wrap:pretty}
+#story .links{margin-top:24px;gap:22px}
+#story .links button{padding:11px 0;border-bottom:1px solid #fff9}
+#story button:hover,#routeControls button:hover,#story button[aria-pressed=true]{color:#ffb386;border-color:currentColor}
+#routeControls{position:absolute;bottom:4%;left:6%;right:6%;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+#routeControls button{min-height:44px}
+#trailNav,#stops{display:flex;align-items:center}
+#trailNav{position:absolute;left:50%;transform:translateX(-50%);gap:10px}
+#trailNav button{min-width:42px}
+#prior,#onward{font-size:23px}
+#stops button{min-width:33px;color:#fffb;font-size:12px}
+#stops button[aria-current=true]{color:white;box-shadow:inset 0 -2px #ff693b}
+#journey:not(.moving) :is(#trailNav,#playRide),#journey:not(.moving) canvas{display:none}
+#horseArt{display:none;position:absolute;left:69%;top:54%;width:min(48vw,64vh);transform:translate(-50%,-50%);filter:drop-shadow(0 24px 20px #24140570)}
+#journey[data-place="-1"] #horseArt{display:block}
+#journey[data-coat="0"] #horseArt{filter:brightness(.68) saturate(.62)}
+#journey[data-coat="1"] #horseArt{filter:sepia(.4) brightness(1.38)}
+#journey[data-place="6"] .shade{background:linear-gradient(90deg,#130704e8,transparent 75%),linear-gradient(transparent 60%,#110906bb)}
+@media(max-width:760px),(orientation:portrait){
+ #story{left:6%;width:88%;top:14%;text-align:center;transform:none}
+ #story h2,#story h2.long{font-size:clamp(36px,8.2vw,61px);margin:.29em 0}
+ #story p{font-size:15px;line-height:1.36;margin:auto;text-wrap:balance}
+ #story .label,#story .links{justify-content:center}
+ #story .links{margin-top:9px;gap:18px}
+ #story .label i{display:none}
+ #journey .shade{background:linear-gradient(#090705cd,#100806a3 32%,transparent 57%,transparent 72%,#080707df)}
+ #journey[data-place="-2"] #story{top:auto;bottom:14%}
+ #journey[data-place="-2"] .shade,#journey[data-place="6"] .shade{background:linear-gradient(#120d08aa,transparent 36%,#090604d9 75%)}
+ #journey[data-place="6"] #story{top:auto;bottom:15%}
+ #horseArt{width:min(75vw,42svh);top:64%;left:50%}
+ #routeControls{bottom:1.2%;font-size:13px}
+ #trailNav{bottom:39px;gap:2px}
+ #stops button{min-width:30px}
+ #journey[data-place="-1"] #story .links{margin-top:2px}
+}
+@media(max-width:465px){.actions{gap:16px;font-size:13px}.actions .primary{gap:10px;padding-inline:14px}}
+@media(max-height:550px) and (orientation:landscape){
+ #story{left:5%;width:43%;top:25%;text-align:left}
+ #story .label,#story .links{justify-content:start}
+ #story h2,#story h2.long{font-size:32px}
+ #story p{font-size:13px}
+ #journey .shade{background:linear-gradient(90deg,#100804de,transparent 72%),linear-gradient(transparent 65%,#110907ce)}
+ #horseArt{left:72%;top:54%;width:44%}
+ #trailNav{bottom:0}
+ #routeControls{bottom:0}
+}
+#story .mount{margin-top:18px;border-bottom:1px solid #ff9f72;padding:9px 0;font-size:19px}
+.awakening{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 50%;pointer-events:none;z-index:1}
+#journey[data-place="-2"] #landscape img.on,#journey[data-place="-1"] #landscape img.on,#journey[data-place="6"] #landscape img.on{animation:panorama 15s ease-in-out infinite alternate}
+@keyframes panorama{to{transform:scale(1.1) translateX(-1.6%)}}
+@media(max-height:730px) and (orientation:portrait){#story{top:12%}#story .links{margin-top:2px}#story h2,#story h2.long{font-size:32px}#story p{font-size:14px}#horseArt{width:58vw}}

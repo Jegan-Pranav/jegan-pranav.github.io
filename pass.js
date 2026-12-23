@@ -25,6 +25,7 @@ function menuOpen(on){
 }
 $('.toggle').onclick=()=>menuOpen(!nav.classList.contains('open'));
 function moveToSection(id){
+ if(!$('#journey').hidden)$('#leave').click();
  menuOpen(false);
  if(dlg.open)dlg.close();
  const el=id==='home'?$('.runway'):document.getElementById(id);
@@ -318,6 +319,7 @@ function sync(){
  if(still&&scrollDepth<2.3)render()
 }
 function render(){
+ if(!$("#journey").hidden)return;
  if(workDepth<1.1&&workDepth>-1.2){
   $('.scenes').style.transform=still?'':'scale(1.12) translate3d('+(-x*2)+'%,'+(workDepth*4+y*2+sin(clock*.7)*.5)+'%,0)';
  }
